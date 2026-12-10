@@ -1,0 +1,9 @@
+/dist/
+*.exe
+*.pdb
+*.user
+*.pfx
+*.p12
+*.key
+.env
+.vs/
