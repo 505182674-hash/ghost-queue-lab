@@ -3,31 +3,19 @@ param([switch]$Test)
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
-    $framework = Join-Path $env:WINDIR 'Microsoft.NET'
-    $csc = Join-Path $framework 'Framework64\v4.0.30319\csc.exe'
-    if (!(Test-Path $csc)) { $csc = Join-Path $framework 'Framework\v4.0.30319\csc.exe' }
-    $speech = Get-ChildItem (Join-Path $framework 'assembly\GAC_MSIL\System.Speech') -Filter System.Speech.dll -Recurse |
-        Select-Object -First 1 -ExpandProperty FullName
-    if (!$speech) { throw 'Install .NET Framework 4.8 with System.Speech.' }
     $null = New-Item -ItemType Directory -Force -Path dist
-    $common = @('/nologo','/codepage:65001','/platform:anycpu','/optimize+',
-        '/r:System.Drawing.dll','/r:System.Windows.Forms.dll',"/r:$speech",
-        'src\Traffic.cs','src\MapArt.cs','src\Film.cs','src\Player.cs')
-    & $csc '/target:winexe' '/win32icon:art\jam.ico' '/resource:src\cues.txt,cues' '/out:dist\GhostQueue.exe' @common src\LocalVoice.cs src\Window.cs
-    if ($LASTEXITCODE) { throw 'Application compilation failed.' }
-    $meta = (Get-Item dist\GhostQueue.exe).VersionInfo
-    if ($meta.ProductVersion -ne '1.0.0.0' -or $meta.ProductName -ne ([string]::Concat([char]0x5E7D,[char]0x7075,[char]0x5835,[char]0x8F66))) {
-        throw 'Unexpected application metadata.'
-    }
     if ($Test) {
-        & $csc '/target:exe' '/out:dist\Tests.exe' @common tests\Tests.cs
-        if ($LASTEXITCODE) { throw 'Test compilation failed.' }
-        & .\dist\Tests.exe
-        if ($LASTEXITCODE) { throw 'Test failure.' }
+        node verify.cjs
+        if ($LASTEXITCODE) { throw 'Application checks failed' }
     }
-    $hash = (Get-FileHash dist\GhostQueue.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-    "$hash  GhostQueue.exe" | Set-Content dist\SHA256SUMS.txt -Encoding ascii
-    Write-Output "Unsigned build  dist\GhostQueue.exe  $hash"
-} finally {
-    Pop-Location
-}
+    node pack.cjs dist/lesson.html
+    if ($LASTEXITCODE) { throw 'HTML packaging failed' }
+    & ./src/build.ps1 -Html ./dist/lesson.html -Output ./dist/GhostQueue.exe
+    $exe = Get-Item ./dist/GhostQueue.exe
+    if ($exe.VersionInfo.FileVersion -ne '4.2.0.0') { throw 'Unexpected version' }
+    if ((Get-AuthenticodeSignature $exe.FullName).Status -ne 'NotSigned') { throw 'Expected a new unsigned build' }
+    $enc = [Text.Encoding]::GetEncoding(28591)
+    if (!$enc.GetString([IO.File]::ReadAllBytes($exe.FullName)).Contains($enc.GetString([IO.File]::ReadAllBytes((Resolve-Path ./dist/lesson.html).Path)))) { throw 'Embedded lesson differs' }
+    $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash
+    "$hash  GhostQueue.exe" | Set-Content -Encoding ascii ./dist/SHA256SUMS.txt
+} finally { Pop-Location }

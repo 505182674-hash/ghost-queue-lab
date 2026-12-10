@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>幽灵堵车 · 环岛改造师（含新手教学）</title><style>/*CSS*/</style></head>
+<body data-scene="home"><canvas id="view" aria-label="三维海岛环路"></canvas><div id="tint"></div>
+<header><div id="brand"><i>◎</i> 海岛观察站</div><div id="chapter" hidden><div id="chapterText"></div><div id="steps"><i></i><i></i><i></i><i></i></div></div>
+<nav><button id="coachHelp" hidden>小岚教我</button><button id="home" title="返回标题并保留进度" aria-label="返回标题" hidden></button><button id="mute" title="开关声音 (M)" aria-label="开关声音"></button><button id="full" title="全屏 (F)" aria-label="全屏"></button></nav></header>
+<section id="cover"><div class="over">海岛观察站　 /　 互动故事</div><h1>幽灵堵车</h1><p>车队尽头，什么也没有。<br>和小岚一起，找出消失的堵点。</p><div class="row"><button class="gold" id="start">开始调查　 →</button><button id="resume" hidden>继续上次</button></div><div class="shortcuts"><button id="arcade">道路闯关　›</button><button id="directFree">自由修路　›</button></div><small>四幕故事　 ·　 中文讲解　 ·　 片尾小游戏</small></section>
+<section id="play" hidden>
+<div id="note" hidden></div><div id="legend" hidden></div>
+<button id="target" aria-label="点选黄色小车" hidden><b>点这里跟上黄车</b></button>
+<div id="board" hidden></div>
+<div id="lower"><div id="box"></div><img id="guide" src="GUIDE_IMAGE" alt="讲解员小岚">
+<div id="words"><div class="speaker"><b>小岚</b><span>环岛观察员</span><button id="repeat" title="重听这一句" aria-label="重听这一句"></button></div>
+<div id="line" role="status" aria-live="polite"></div><div class="controls"><button id="back">‹　上一句</button><div id="choices"></div></div></div></div>
+</section>
+<section id="game" hidden>
+<svg id="mapInk" aria-hidden="true"><path id="edge"/><path id="arc"/><path id="leader"/></svg>
+<div id="pins"></div>
+<div id="live"><div><b id="roadSpeed"></b><span id="speedLabel"></span></div><div><b id="roadSlow"></b><span><i></i>低速车 / 总数</span></div><button id="pauseRoad"></button><button id="rateRoad" title="切换模拟速度"></button></div>
+<aside id="console" aria-label="道路改造">
+<div class="panelHead"><div id="roundNum"></div><button id="switchMode"></button></div>
+<h2 id="gameTitle"></h2><div id="targetInfo"></div>
+<div id="editor">
+<div class="instruction"><em>1</em><strong>选路段</strong><span id="pickHint">点地图上的编号或路面</span></div>
+<div class="editCard">
+<div class="siteRow"><b id="picked"></b><button id="detail">近看路段</button></div>
+<div class="instruction"><em>2</em><strong id="verb">改造道路</strong><span id="budget"></span></div>
+<div id="tools"></div><div id="roadHint" role="status"></div>
+<label id="carsCtrl">车辆数 <input type="range" min="12" max="30" id="countRoad"><b id="countText"></b></label>
+</div>
+<div class="utility"><button id="undoRoad">↶ 撤销上一步</button><button id="resetMap"></button></div>
+<button id="runTest" class="gold wide">③　测试方案　→</button>
+</div>
+<div id="testing" hidden><b id="timer"></b><progress id="runBar" max="60"></progress><p>每次都从相同的车距和车速出发。现在以 5 倍速模拟，你也可以直接查看成绩。</p><button id="instant" class="gold wide">直接看结果　→</button></div>
+<div id="result" hidden><b id="outcome"></b><div id="bars" aria-label="改造前后平均车速对比"></div><p id="explain"></p><div class="resultActions"><button id="editAgain">调整方案</button><button id="nextLevel" class="gold"></button></div></div>
+</aside></section>
+<section id="finish" hidden><div class="over">环岛改造师　 /　 通关</div><h2 id="scoreTitle"></h2><p id="scoreText"></p><div class="row"><button class="gold" id="sandbox">自由修路</button><button id="againGame">重新挑战</button><button id="return">返回标题</button></div><small>本片采用简化跟驰模型，数值仅代表本次演示。<br>环路实验参考　Sugiyama 等，New Journal of Physics 10, 033001 (2008)</small></section>
+<div id="veil" hidden></div><div id="spot" hidden></div><div id="pointerTip" aria-hidden="true" hidden></div><aside id="coach" aria-label="小岚的新手教学" hidden><img id="coachFace" alt="小岚"><div id="coachWords"><div id="coachCount"></div><div id="coachText" role="status"></div><div id="coachCue"></div><div id="coachActions"><button class="gold" id="coachNext"></button><button id="coachReplay">↻ 重听</button><button id="coachSkip">跳过教学</button></div></div></aside><div id="loading">正在准备海岛场景…</div>
+<script>/*THREE*/</script><script>/*DATA*/</script><script>/*CODE*/</script></body></html>
+
+
+
+

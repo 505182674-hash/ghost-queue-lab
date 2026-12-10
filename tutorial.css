@@ -1,0 +1,42 @@
+#coachHelp{width:auto;padding:0 1em;font-size:16px;background:#103949}
+#veil,#spot,#pointerTip,#coach{position:fixed;z-index:12}
+#veil{inset:0;background:#031c2c85;pointer-events:none}
+#spot{border:4px solid #ffe067;box-shadow:0 0 0 2px #132f41,0 0 0 5px #ffffff85,0 0 0 200vmax #00182551;pointer-events:none}
+#pointerTip{translate:-50% -50%;pointer-events:none;font-size:33px;color:#ffdf57;line-height:1;filter:drop-shadow(0 2px 2px #001727) drop-shadow(0 -1px 2px #001727)}
+#coach{display:flex;align-items:center;overflow:auto;padding:1.05em 1.14em 1em .7em;gap:.5em;border:1px solid #b5dcdc88;border-radius:21px;background:linear-gradient(125deg,#103d50,#092638 70%);color:#fff;box-shadow:0 16px 65px #00172280;font-size:clamp(17px,min(1.38vw,2.25vh),25px);line-height:1.58}
+#coachFace{width:27%;flex:none;align-self:flex-end;object-fit:contain;margin-bottom:-1em;filter:drop-shadow(0 3px 7px #03182455)}
+#coachWords{flex:1;min-width:0}
+#coachCount{font-weight:750;color:#ffdb75;font-size:.93em}
+#coachText{margin:.45em 0 .65em;font-size:1.04em;line-height:1.62;color:#fff;letter-spacing:.015em}
+#coach.bigger #coachText{font-size:1.21em}
+#coachCue{font-weight:700;color:#ffdf72;margin:.3em 0 .65em}
+#coachActions{display:flex;align-items:center;gap:.5em;flex-wrap:wrap}
+#coachActions button{font-size:.87em;padding:.43em .72em;border-radius:.58em;min-height:2.35em}
+#coachActions #coachNext{font-size:.97em}
+#coachActions #coachSkip{border-color:transparent;background:transparent;color:#e2f2f3;text-decoration:underline;text-underline-offset:.22em}
+#coach.welcome{padding-top:1.6em;padding-bottom:1.45em}
+#coach.welcome #coachFace{width:30%;margin-bottom:-1.45em}
+.coaching nav{position:relative;z-index:15}
+.coaching header{z-index:14}
+.coaching #brand{visibility:hidden}
+.coaching #coach{z-index:17}
+@media(max-width:900px),(max-height:620px){
+ #coach{font-size:16px;padding:.8em .8em .8em .5em;border-radius:15px}
+ #coachFace,#coach.welcome #coachFace{width:23%;max-height:118px;align-self:flex-start;margin:0;object-fit:cover;object-position:top;border-radius:12px;background:#1c5362}
+ #coachActions{gap:.3em}#coachActions button{padding:.36em .66em}
+ #coachText{margin:.3em 0 .42em;line-height:1.45}#coachCue{margin:.25em 0 .4em}
+ #coach.welcome{padding-block:1em}
+ #coachHelp{font-size:14px;padding:0 .65em}
+}
+@media(max-width:480px){
+ [data-scene=game] #brand{font-size:0}
+ [data-scene=game] header{justify-content:flex-end}
+ #coachActions #coachNext{font-size:15px}
+ #coachFace,#coach.welcome #coachFace{width:21%}
+}
+@media(max-height:500px){#coach{font-size:15px}#coachFace{width:19%}}
+
+.coachPicking #mapInk{visibility:hidden}
+.coachPicking #game .pin.chosen{background:#103747;color:#fff;border-color:#fff;box-shadow:0 3px 12px #00233668}
+.coachPicking #game .pin.chosen b{background:#ffffff24}
+.coaching #roadHint{display:none}
