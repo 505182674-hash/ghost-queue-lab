@@ -4,52 +4,63 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      publish:
-        description: Publish the tested unsigned v1.0.0 release from main
+      sign:
+        description: Request SignPath approval for the reviewed main commit
         type: boolean
         default: false
 permissions:
   contents: read
+  actions: read
 jobs:
   windows:
     runs-on: windows-2022
-    timeout-minutes: 10
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Compile from source and run tests
+      - name: Test and build the public Windows application
         shell: pwsh
         run: ./build.ps1 -Test
-      - name: Save unsigned application and checksum
+      - name: Save unsigned executable
+        id: unsigned
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: GhostQueue-windows-unsigned
-          path: |
-            dist/GhostQueue.exe
-            dist/SHA256SUMS.txt
+          path: dist/GhostQueue.exe
           if-no-files-found: error
-  release:
-    needs: windows
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
-    runs-on: windows-2022
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Request manual release approval through SignPath
+        if: github.event_name == 'workflow_dispatch' && inputs.sign && github.ref == 'refs/heads/main' && github.repository == '505182674-hash/ghost-queue-lab'
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
         with:
-          persist-credentials: false
-      - name: Publish the exact files from this run
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3300
+          output-artifact-directory: signed
+      - name: Verify trusted signature and timestamp
+        id: verify
+        if: github.event_name == 'workflow_dispatch' && inputs.sign && github.ref == 'refs/heads/main' && github.repository == '505182674-hash/ghost-queue-lab'
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          gh run download $env:GITHUB_RUN_ID -n GhostQueue-windows-unsigned -D dist
-          if ($LASTEXITCODE) { throw 'Artifact download failed' }
-          $hash = (Get-FileHash dist/GhostQueue.exe -Algorithm SHA256).Hash
-          if ((Get-Content dist/SHA256SUMS.txt) -ne "$hash  GhostQueue.exe") { throw 'Checksum mismatch' }
-          gh release create v1.0.0 dist/GhostQueue.exe dist/SHA256SUMS.txt --target $env:GITHUB_SHA --title '幽灵堵车 1.0.0 · GhostQueue Lab（未签名）' --notes-file docs/RELEASE.md
-          if ($LASTEXITCODE) { throw 'Release creation failed' }
+          $file = Get-Item ./signed/GhostQueue.exe
+          $sig = Get-AuthenticodeSignature $file.FullName
+          if ($sig.Status -ne 'Valid' -or !$sig.TimeStamperCertificate) { throw 'Missing trusted signature or timestamp' }
+          if ($sig.SignerCertificate.Subject -notmatch '(?:^|,\s*)(?:O|CN)=SignPath Foundation(?:,|$)') { throw 'Unexpected publisher' }
+          if ($file.VersionInfo.FileVersion -ne '4.2.0.0') { throw 'Unexpected version' }
+          $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
+          "$hash  GhostQueue.exe" | Set-Content -Encoding ascii ./signed/SHA256SUMS.txt
+          Write-Output $sig.SignerCertificate.Subject
+      - name: Save verified files for separate release review
+        if: steps.verify.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: GhostQueue-windows-signed
+          path: |
+            signed/GhostQueue.exe
+            signed/SHA256SUMS.txt
+          if-no-files-found: error
